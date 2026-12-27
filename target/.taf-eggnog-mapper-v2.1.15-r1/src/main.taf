@@ -1,2 +1,0 @@
-<taf-app:container:ghcr.io/taffish/eggnog-mapper:2.1.15-r1>
-emapper.py ::*ARGV*::

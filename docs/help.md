@@ -1,163 +1,100 @@
-taf-eggnog-mapper 2.1.15-r1
-
-TAFFISH tool app for eggNOG-mapper 2.1.15. The default upstream command is
-emapper.py.
-
-Important database note:
-  Production eggNOG databases are not bundled in this image. Create a
-  persistent host directory, download or provide the database there, and pass
-  it with --data_dir on every annotation run.
-
-  eggNOG-mapper 2.1.15 is a v2 release and expects eggNOG DB 5.0.2. It is not
-  compatible with the development v3 / eggNOG v7 database line.
+taf-eggnog-mapper 3.0.1-r1
+Run eggNOG-mapper 3.0.1 (emapper.py) with eggNOG 7 data for release 3.0.
+Keep v5 projects on 2.1.15-r1 in separate directories.
 
 Usage:
   taf-eggnog-mapper --help
   taf-eggnog-mapper --version
+  taf-eggnog-mapper --compile --version
   taf-eggnog-mapper -- --help
   taf-eggnog-mapper -- --version
-  taf-eggnog-mapper [emapper.py options...]
-  taf-eggnog-mapper helper-command [helper options...]
+  taf-eggnog-mapper emapper.py --help
+The first two commands show wrapper information. --compile previews the shell.
+Use -- to pass native --help or --version. A plain first word selects a
+command. Use simple paths without spaces or shell syntax. The native version
+banner can report an unknown database before processing --data_dir and still
+mentions novel families. Verify data and supported modes separately.
 
-Wrapper options:
-  --help       Show this TAFFISH help text.
-  --version    Show the TAFFISH package version.
-  --compile    Print generated shell instead of running it.
-  --           Pass following option-leading arguments to emapper.py.
+Databases
+  No production data are bundled. Use an empty persistent working subfolder.
+  Preview offline, then run the second helper only for a large download.
+  mkdir data
+  taf-eggnog-mapper download_eggnog_data.py --data_dir data -s -y --no-verify
+  taf-eggnog-mapper download_eggnog_data.py --data_dir data -y
+  Even -s can contact data.cgmlab.org for a manifest and retry when busy.
+  Reserve --no-verify for simulation. Missing manifests allow unverified
+  downloads. -f can replace files and retries can skip partial or stale files.
+  Verify origin, release, sizes, hashes and permissions independently.
+  Allow about 45 GB for core files plus 17 GB for eggnog.db.annotcache
+  (--skip-annotcache omits it) and extra temporary space. -M adds MMseqs2,
+  -P adds Pfam. Check eggnog.db, eggnog_proteins.dmnd, eggnog.taxa.db,
+  eggnog.taxa.db.traverse.pkl and go-basic.obo. Use only trusted files.
 
-Default upstream command:
-  emapper.py
+  Pass --data_dir each time to override EGGNOG_DATA_DIR in the container.
+  For --data_dir /db, export one read-only bind below with verified data.
+  export TAFFISH_DOCKER_RUN_ARGS="-v /srv/eggnog:/db:ro"
+  export TAFFISH_PODMAN_RUN_ARGS="-v /srv/eggnog:/db:ro"
+  export TAFFISH_APPTAINER_RUN_ARGS="--bind /srv/eggnog:/db:ro"
+  --no_annotation_cache skips only eggnog.db.annotcache. In a writable DB
+  directory the mapper uses eggnog.db.taxids.bin. For a read-only directory
+  it uses eggnog_taxids_*.bin in Python's temp directory, keyed by the DB
+  path inside the container. A wrong file passed its length check and
+  changed all six test rows despite exit 0 and 22 columns. Back up originals.
+  Use verified read-only data and fresh private temp space per DB. Check
+  values against trusted results. Only reuse a verified cache for that DB.
+  Apptainer can share host /tmp. Check space. On the test host, --containall
+  gave a 64 MiB /tmp, too small for --selftest. Adding a private disk
+  --workdir with enough space restored all four checks. Capacity varies.
 
-Common helper commands:
-  download_eggnog_data.py
-  create_dbs.py
-  hmm_mapper.py
-  hmm_server.py
-  hmm_worker.py
-  diamond
-  hmmsearch
-  hmmscan
-  mmseqs
-  prodigal
+Examples:
+  taf-eggnog-mapper --selftest --data_dir selftest --cpu 1
+  Use a trusted extracted self-test root containing data/, fixtures/ and
+  golden/. An incomplete root can trigger an unverified download. A busy or
+  offline server can prevent setup. Look for SELF-TEST PASSED and exit 0.
 
-Show upstream help and versions:
-  taf-eggnog-mapper -- --help
-  taf-eggnog-mapper -- --version
-  taf-eggnog-mapper emapper.py --version
-  taf-eggnog-mapper download_eggnog_data.py --help
-  taf-eggnog-mapper hmm_mapper.py --help
+  For protein FASTA and verified resources use a fresh prefix.
+  taf-eggnog-mapper -i proteins.faa --data_dir data -o sample --cpu 1
+  Check sample.emapper.seed_orthologs and sample.emapper.annotations.
+  Verify exit 0 and data rows in the 22-column table. --excel requests XLSX.
+  For a separate two-step run, start in a fresh folder with --no_annot, then run
+  taf-eggnog-mapper -m no_search --annotate_hits_table sample.emapper.seed_orthologs --data_dir data -o sample --cpu 1
+  With --annotate_hits_table P, annotation or --report_orthologs uses a sorted
+  copy. --no_annot without a report skips this sort. Sorting truncates
+  P.sorted.tmp then replaces P.sorted beside P even without --override. A new
+  output folder or prefix protects neither. A read-only folder can block sorting.
+  --resume can reuse P.sorted if its timestamp matches or exceeds P's. A stale
+  file gave 1 of 6 rows at exit 0. Save originals. Copy only verified P to an empty
+  private writable folder. Use fresh outputs without --resume. Check coverage and values.
 
-Prepare a persistent database directory:
-  mkdir -p eggnog-data
-  taf-eggnog-mapper download_eggnog_data.py --data_dir "$PWD/eggnog-data"
+  -m mmseqs needs MMseqs2 data. Genome and metagenome modes default to
+  Prodigal. Short genome fixtures can fail below 20 kb. --decorate_gff yes
+  can exit 1 with a partial table or a full table and no decorated GFF data
+  depending on input. During annotation, --pfam_realign realign or denovo
+  can leave only headers. Check exit status and file contents. Discard failures.
+  Rerun in a new folder without these options. Keep the plain GFF and table.
+  Back up first. --override can erase outputs before a later failure.
+  --resume can delete the XLSX and no_annotations.fasta even without hits
+  and can reuse stale files. Resume only the same unchanged job on a copy.
 
-Non-interactive download:
-  taf-eggnog-mapper download_eggnog_data.py --data_dir "$PWD/eggnog-data" -y
+Helpers
+  taf-eggnog-mapper eggnog-build-annotcache --help
+  Set private --tmp on the output filesystem. A matching .tmp can be deleted.
+  Renames across filesystems can fail. Keep sources and check SQLite counts.
+  Use 2.1.15-r1 for hmm_mapper.py, -m hmmer, -m cache, -m novel_fams
+  and the old downloader flags -F and -H.
+  Use v5 create_dbs.py only on isolated disposable copies. Even with -s,
+  DIAMOND can replace .dmnd and delete .faa. The -s -m mmseqs test built a DB,
+  deleted an existing .faa and erased the matching .mmseqs.tmp tree by
+  default. Adding -x kept the tree but still built the DB and deleted .faa.
+  Legacy hmm_server.py may never signal readiness. hmm_worker.py may report
+  ready without a master and uses localhost. Avoid these for v3 searches.
+  Other commands include diamond, mmseqs, prodigal, hmmsearch and hmmscan.
 
-Download planning without network transfer:
-  taf-eggnog-mapper download_eggnog_data.py --data_dir "$PWD/eggnog-data" -s -y
+Backends
+  TAFFISH_CONTAINER_BACKEND=docker taf-eggnog-mapper -- --version
+  TAFFISH_CONTAINER_BACKEND=podman taf-eggnog-mapper -- --version
+  TAFFISH_CONTAINER_BACKEND=apptainer taf-eggnog-mapper -- --version
 
-Protein annotation with DIAMOND:
-  taf-eggnog-mapper \
-    -m diamond \
-    -i proteins.fa \
-    --itype proteins \
-    --data_dir "$PWD/eggnog-data" \
-    -o sample \
-    --output_dir results \
-    --cpu 8
-
-Two-step search first, annotate later:
-  taf-eggnog-mapper \
-    -m diamond \
-    -i proteins.fa \
-    --itype proteins \
-    --data_dir "$PWD/eggnog-data" \
-    -o sample \
-    --output_dir results \
-    --no_annot \
-    --cpu 8
-
-  taf-eggnog-mapper \
-    -m no_search \
-    --annotate_hits_table results/sample.emapper.seed_orthologs \
-    --data_dir "$PWD/eggnog-data" \
-    -o sample \
-    --output_dir results
-
-Genome annotation with Prodigal gene prediction:
-  taf-eggnog-mapper \
-    -m diamond \
-    -i contigs.fa \
-    --itype genome \
-    --genepred prodigal \
-    --data_dir "$PWD/eggnog-data" \
-    -o genome_sample \
-    --output_dir results \
-    --cpu 8
-
-MMseqs2 search mode:
-  taf-eggnog-mapper \
-    -m mmseqs \
-    -i proteins.fa \
-    --itype proteins \
-    --data_dir "$PWD/eggnog-data" \
-    -o sample_mmseqs \
-    --output_dir results \
-    --cpu 8
-
-Standalone HMM mapper:
-  taf-eggnog-mapper hmm_mapper.py \
-    -i proteins.fa \
-    -d "$PWD/eggnog-data/hmmer/bact/bact.hmm" \
-    -o sample_hmm \
-    --output_dir results
-
-Command mode:
-  The first non-option argument is treated as a command inside the same app
-  environment. Use that form for helper scripts and search backend commands.
-  For option-leading arguments to the default emapper.py command, use --.
-
-Packaged runtime:
-  eggNOG-mapper Python scripts, Debian DIAMOND, source-built HMMER/Easel,
-  Debian MMseqs2, Debian Prodigal, Biopython, psutil, XlsxWriter, wget, curl,
-  gzip, tar, awk, sed, grep, bash.
-
-Output files:
-  <prefix>.emapper.seed_orthologs
-  <prefix>.emapper.annotations
-  <prefix>.emapper.orthologs, when ortholog reporting is enabled
-  <prefix>.emapper.pfam, when Pfam annotation is enabled
-  <prefix>.emapper.genepred.fasta and <prefix>.emapper.genepred.gff, in
-    gene-prediction modes
-  optional decorated GFF output, when requested
-
-Platform:
-  Native linux/amd64 and linux/arm64 container builds are declared. Runtime
-  backends use native commands rather than upstream package-local prebuilt x86
-  binaries.
-
-Boundaries:
-  This is a tool app, not a TAFFISH flow. It does not perform workflow-level
-  read QC, assembly, database provenance management, or downstream reporting.
-
-  Production eggNOG databases, Pfam databases, HMMER taxonomic databases,
-  MMseqs2 databases, novel-families databases, reference proteomes, and project
-  annotation bundles are not included. Runtime database downloads need network
-  access and a writable persistent --data_dir.
-
-  A small upstream fixture is kept under /opt/eggnog-mapper/test-fixtures for
-  build and smoke validation only. It is not a production eggNOG database.
-
-Smoke coverage:
-  Smoke checks version/help output, database-download simulation, native helper
-  commands, a real DIAMOND-backed annotation run with the small fixture, and
-  hmm_mapper.py with a small custom HMM fixture. It does not download full
-  eggNOG databases or validate every taxonomic scope.
-
-License and citation:
-  TAFFISH packaging files are Apache-2.0. Upstream eggNOG-mapper is recorded as
-  AGPL-3.0-only based on repository LICENSE.txt; setup.cfg metadata says GPLv3.
-  Cite Cantalapiedra et al. 2021, doi 10.1093/molbev/msab293, PMID 34597405;
-  and Huerta-Cepas et al. 2019, doi 10.1093/nar/gky1085, PMID 30418610. Also
-  cite DIAMOND, HMMER, MMseqs2, or Prodigal when those backends are used.
+Cite Cantalapiedra et al. (2021), Hernández-Plaza et al. (2026) and tools used.
+The package records upstream LICENSE.txt (AGPLv3). Upstream metadata and
+scripts also carry GPLv3 and GPLv2 labels. Check database terms separately.
