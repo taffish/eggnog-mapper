@@ -1,53 +1,28 @@
-# eggnog-mapper
+# eggNOG-mapper
 
-TAFFISH tool `taf-eggnog-mapper` packages [eggNOG-mapper 3.0.1](https://github.com/eggnogdb/eggnog-mapper/tree/v3.0.1)
-for command-line functional annotation through orthology assignment. The package
-version is `3.0.1-r1`. Its default program is `emapper.py`. The container image
-is `ghcr.io/taffish/eggnog-mapper:3.0.1-r1`.
+eggNOG-mapper assigns functional annotations to sequences based on their orthologs in eggNOG.
 
-**Upgrading from 2.1.15-r1** requires a separate eggNOG 7 data directory
-and new outputs. Keep the previous package and its eggNOG 5.0.2 data together
-to reproduce older work. Never resume a v2 run with v3.
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `eggnog-mapper` · `3.0.1-r1` · [Upstream](http://eggnog-mapper.embl.de) · [TAFFISH Hub](https://taffish.github.io/en/apps/eggnog-mapper/3.0.1-r1/)
+
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-With TAFFISH and a configured container backend, install this version after
-it appears in the public index.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
 
 ```sh
 taf update
 taf install eggnog-mapper 3.0.1-r1
 ```
 
-To test a local checkout, use `taf install --from .` in the package root.
-Make the corresponding image available to your chosen backend first. A local
-source installation does not publish an image or install reference data.
+## Data and Databases
 
-## Commands
-
-```sh
-taf-eggnog-mapper --help
-taf-eggnog-mapper --version
-taf-eggnog-mapper --compile --version
-taf-eggnog-mapper -- --help
-taf-eggnog-mapper -- --version
-taf-eggnog-mapper emapper.py --help
-taf-eggnog-mapper download_eggnog_data.py --help
-taf-eggnog-mapper eggnog-build-annotcache --help
-```
-
-The first two commands show TAFFISH information. `--compile` prints a shell
-preview without running the command. Use `--` before wrapper-reserved native
-options. Option-leading arguments normally go to `emapper.py`, while the first
-plain word selects a command in the image. Arguments reach a generated shell
-and some programs build shell commands internally. Use trusted, simple paths
-and names without whitespace or shell metacharacters.
-
-The native banner reports `emapper-3.0.1`. It can show an unknown DB even with
-`--data_dir` because version handling runs first. It also mentions a legacy
-novel-families DB version. Neither field validates a data installation.
-
-## External databases
+<details>
+<summary>External databases</summary>
 
 This package includes a one-record regression file. Production databases,
 optional reference sets and the separate upstream self-test archive stay
@@ -87,7 +62,7 @@ Use an empty destination. `-f` can replace files, and retries can skip stale or
 partial files. Preserve old copies and validate a fresh download before switching.
 Use only trusted SQLite files, pickle files, archives and caches.
 
-### Paths, mounts and reuse
+#### Paths, mounts and reuse
 
 Pass `--data_dir data` from the directory containing `data/`. For regular
 mapper calls it overrides `EGGNOG_DATA_DIR` inside the container. The
@@ -109,7 +84,7 @@ An individual user can follow the same approach under a private path. Some
 indexes and temporary files need writable space. Supply prepared indexes or
 use a private writable data copy when required.
 
-### Keep taxid caches separate
+#### Keep taxid caches separate
 
 `emapper.py --no_annotation_cache` bypasses `eggnog.db.annotcache` only.
 The mapper still looks for a taxid cache. In a writable database directory
@@ -138,7 +113,7 @@ restored all four checks. Supply these Apptainer options through
 `TAFFISH_APPTAINER_RUN_ARGS`, retaining the required binds. Capacity varies
 by host and workload.
 
-### Small installation check
+#### Small installation check
 
 ```sh
 taf-eggnog-mapper --selftest --data_dir selftest --cpu 1
@@ -155,7 +130,46 @@ Server rate limits and offline operation can prevent setup. Use the complete
 local root for repeatable offline checks. Expect four input classes,
 `SELF-TEST PASSED` and exit 0. The test does not validate a production DB.
 
-## Usage and outputs
+</details>
+
+## Quick Start
+
+Provide a verified 3.0.1 test bundle extracted to `selftest/` with `data/`, `fixtures/` and `golden/` inside it. Allow ample temporary space. Incomplete inputs can trigger an unverified download.
+
+```sh
+taf-eggnog-mapper-v3.0.1-r1 --selftest --data_dir selftest --cpu 1
+```
+
+Look for `SELF-TEST PASSED` in the terminal and confirm an exit status of 0.
+
+## Usage
+
+### Commands
+
+```sh
+taf-eggnog-mapper --help
+taf-eggnog-mapper --version
+taf-eggnog-mapper --compile --version
+taf-eggnog-mapper -- --help
+taf-eggnog-mapper -- --version
+taf-eggnog-mapper emapper.py --help
+taf-eggnog-mapper download_eggnog_data.py --help
+taf-eggnog-mapper eggnog-build-annotcache --help
+```
+
+The first two commands show TAFFISH information. `--compile` prints a shell
+preview without running the command. Use `--` before wrapper-reserved native
+options. Option-leading arguments normally go to `emapper.py`, while the first
+plain word selects a command in the image. Arguments reach a generated shell
+and some programs build shell commands internally. Use trusted, simple paths
+and names without whitespace or shell metacharacters.
+
+The native banner reports `emapper-3.0.1`. It can show an unknown DB even with
+`--data_dir` because version handling runs first. It also mentions a legacy
+novel-families DB version. Neither field validates a data installation.
+
+<details>
+<summary>Usage and outputs</summary>
 
 For a protein FASTA in the project folder and verified external data, use
 a new, private, writable results directory and fresh prefixes. The following
@@ -177,7 +191,7 @@ seed files together. Diagnostics and temporary directories can remain on
 failure. `--scratch_dir` requires working space and does not protect old
 outputs. Use backups and fresh prefixes.
 
-### Protect files beside a saved seed table
+#### Protect files beside a saved seed table
 
 In the second step, `--annotate_hits_table P` reads a saved table at path
 `P`. Annotation or `--report_orthologs` uses a sorted copy. With
@@ -196,7 +210,7 @@ table** into an empty, private, writable directory. Point
 output directory with a fresh prefix. Check expected query coverage and
 compare each row's values with a trusted reference.
 
-### Capabilities
+#### Capabilities
 
 | Capability | Conditions and observed behavior |
 | --- | --- |
@@ -208,7 +222,7 @@ compare each row's values with a trusted reference.
 | Cache builder | `eggnog-build-annotcache build-tsv --help` and `build-sidecar --help` describe the two sources. Supply matching inputs and an explicit, empty, private `--tmp` on the output filesystem. The default `/tmp` can cause a cross-device rename failure. A colliding temporary basename can be deleted. `--force` replaces the destination. Check the SQLite metadata and row count, and preserve the source. |
 | Commands in the image | `diamond version`, `mmseqs version`, `prodigal -v`, `hmmsearch -h` and `hmmscan -h` are available through command mode. Prepend `taf-eggnog-mapper`. |
 
-### Native limitations and recovery
+#### Native limitations and recovery
 
 * `--override` removes outputs before a later error can be detected. `--resume`
   can remove `.emapper.annotations.xlsx` and `.emapper.no_annotations.fasta`
@@ -244,7 +258,56 @@ compare each row's values with a trusted reference.
   without a master, even with another host specified. Avoid these helpers for
   v3 searches. The package does not manage or expose a network service.
 
-## Platforms and verification scope
+</details>
+
+### TAFFISH help
+
+```sh
+taf-eggnog-mapper-v3.0.1-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/eggnog-mapper/3.0.1-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+Production inputs include protein FASTA and external eggNOG 7 data. The output prefix identifies separate `.emapper.seed_orthologs` and `.emapper.annotations` files. Keep these in a persistent mounted directory, with private temporary space for each database.
+
+## Technical Details
+
+Release: [v3.0.1-r1](https://github.com/taffish/eggnog-mapper/tree/v3.0.1-r1) · [Package manifest](https://github.com/taffish/eggnog-mapper/blob/ee499f0e8c78d716606491f5cb187a78727630d8/taffish.toml) · Image: `ghcr.io/taffish/eggnog-mapper:3.0.1-r1`
+
+<details>
+<summary>Package overview</summary>
+
+TAFFISH tool `taf-eggnog-mapper` packages [eggNOG-mapper 3.0.1](https://github.com/eggnogdb/eggnog-mapper/tree/v3.0.1)
+for command-line functional annotation through orthology assignment. The package
+version is `3.0.1-r1`. Its default program is `emapper.py`. The container image
+is `ghcr.io/taffish/eggnog-mapper:3.0.1-r1`.
+
+**Upgrading from 2.1.15-r1** requires a separate eggNOG 7 data directory
+and new outputs. Keep the previous package and its eggNOG 5.0.2 data together
+to reproduce older work. Never resume a v2 run with v3.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+With TAFFISH and a configured container backend, install this version from the public index.
+
+```sh
+taf update
+taf install eggnog-mapper 3.0.1-r1
+```
+
+To test a local checkout, use `taf install --from .` in the package root.
+Make the corresponding image available to your chosen backend first. A local
+source installation does not publish an image or install reference data.
+
+</details>
+
+<details>
+<summary>Platforms and verification scope</summary>
 
 Native Linux container tests covered Docker and rootless Podman on amd64 and
 arm64, plus a read-only Apptainer SIF on amd64. Select one backend per command.
@@ -261,7 +324,15 @@ a source test record. Additional runtime checks used the separate upstream
 test bundle. Full reference downloads, production datasets, every taxonomic
 scope and scientific suitability are outside this software check.
 
-## Sources, notices and citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: AGPL-3.0-only.
+
+### Sources, notices and citation
 
 * [Source archive](https://github.com/eggnogdb/eggnog-mapper/archive/refs/tags/v3.0.1.tar.gz)
   at `c0f688118f9be8884f894816942242e61eaa5703`. The source, dependencies and
@@ -286,3 +357,7 @@ scope and scientific suitability are outside this software check.
 * Cite [Cantalapiedra et al., 2021](https://doi.org/10.1093/molbev/msab293)
   and [Hernández-Plaza et al., 2026](https://doi.org/10.1093/nar/gkaf1249)
   as requested by this tag, along with the tools actually used.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
