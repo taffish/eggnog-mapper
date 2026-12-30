@@ -8,6 +8,15 @@ eggNOG-mapper assigns functional annotations to sequences based on their ortholo
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+eggNOG-mapper 3.0.1 defaults to `emapper.py` for functional annotation. Name a helper after the launcher to select it.
+
+- **Reference data** — eggNOG 7 production data are separate. `download_eggnog_data.py` can contact the network even in simulation mode and can replace files. `eggnog-build-annotcache` builds the annotation cache and can delete matching temporary files.
+- **Legacy helpers** — The v5 script `create_dbs.py` can delete FASTA files and temporary directories even in simulation mode. The bundled `hmm_server.py` and `hmm_worker.py` have unreliable readiness signals and are unsuitable for v3 searches.
+
+Use isolated copies and fresh temporary storage. Resume and overwrite options can delete results or reuse stale files.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
