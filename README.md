@@ -8,7 +8,7 @@ eggNOG-mapper is developed by the [eggNOG-mapper project](http://eggnog-mapper.e
 
 **TAFFISH Tool** · `eggnog-mapper` · `3.0.1-r1`
 
-📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/eggnog-mapper/3.0.1-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/eggnog-mapper/3.0.1-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/eggnog-mapper) and [GHCR](https://github.com/taffish/eggnog-mapper/pkgs/container/eggnog-mapper).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
